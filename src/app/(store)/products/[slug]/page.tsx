@@ -6,7 +6,7 @@ import { ProductCard } from "@/components/product/ProductCard";
 import { ProductClient } from "@/components/store/ProductClient";
 import { ProductGallery } from "@/components/store/ProductGallery";
 import { getLiveProductSlugs, getProductDetail } from "@/lib/dal/catalog";
-import { cldImage } from "@/lib/images";
+import { cldImageAbsolute } from "@/lib/images";
 import { compareSizes, getTypeConfig, isProductType } from "@/lib/catalog-config";
 import { siteConfig } from "@/lib/site-config";
 import { isLive } from "@/lib/drop";
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: { params: Promise<{ slug: str
   return {
     title: product.name,
     description: product.description?.slice(0, 160) || `Shop ${product.name} at The Rebel Season.`,
-    openGraph: product.images[0] ? { images: [cldImage(product.images[0], 1200)] } : undefined,
+    openGraph: product.images[0] ? { images: [cldImageAbsolute(product.images[0], 1200)] } : undefined,
   };
 }
 
@@ -68,7 +68,7 @@ export default async function ProductDetailPage({ params }: { params: Promise<{ 
     "@type": "Product",
     name: product.name,
     description: product.description || undefined,
-    image: product.images.map((image) => cldImage(image, 1200)),
+    image: product.images.map((image) => cldImageAbsolute(image, 1200)),
     brand: { "@type": "Brand", name: siteConfig.brandName },
     color: product.color || undefined,
     material: product.material || undefined,

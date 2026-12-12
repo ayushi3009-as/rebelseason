@@ -1,6 +1,6 @@
 "use client";
 
-import { uploadToCloudinary } from "@/lib/cloudinary-upload";
+import { uploadMedia } from "@/lib/media-upload";
 import { cldImage } from "@/lib/images";
 import { useState } from "react";
 import { Plus, Edit2, Trash2, Upload, Loader2 } from "lucide-react";
@@ -96,7 +96,7 @@ export default function CategoriesClient({
 
     setUploading(true);
     try {
-      const url = await uploadToCloudinary(file, "rebel-season/categories");
+      const url = await uploadMedia(file, "rebel-season/categories");
       setFormData((prev) => ({ ...prev, image: url }));
     } catch (err) {
       console.error("Upload failed", err);

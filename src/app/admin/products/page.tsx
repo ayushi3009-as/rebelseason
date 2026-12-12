@@ -3,7 +3,7 @@ import { Plus } from "lucide-react";
 import { getAllProducts, getProductsCount } from "@/lib/dal/products";
 import { Pagination } from "@/components/ui/Pagination";
 import Image from "next/image";
-import { cldImage } from "@/lib/images";
+import { imageSource } from "@/lib/images";
 import { ProductActions } from "./ProductActions";
 import { dropStatus, formatDropDateTime } from "@/lib/drop";
 import { ClickableRow } from "@/components/ui/ClickableRow";
@@ -89,7 +89,7 @@ export default async function AdminProductsPage({ searchParams }: { searchParams
                   <td className="p-4">
                     {product.images?.[0] ? (
                       <Image
-                        src={cldImage(product.images[0], 200)}
+                        src={imageSource(product.images[0], 200)}
                         alt={product.name}
                         width={48}
                         height={48}

@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { Loader2, Upload, Trash2, Plus, ArrowUp, ArrowDown } from "lucide-react";
 import { Button } from "@/components/ui/button";
-import { uploadToCloudinary } from "@/lib/cloudinary-upload";
-import { cldImage, cldVideo, cldVideoPoster } from "@/lib/images";
+import { uploadMedia } from "@/lib/media-upload";
+import { cldImage, cldVideo, cldVideoPoster, videoFrameSrc } from "@/lib/images";
+import { isOurMedia } from "@/lib/media";
 import {
   BANNER_SPEC,
   MAX_HERO_BANNERS,
@@ -113,7 +114,7 @@ export default function StorefrontSettings() {
 
     setUploading(`${id}:${slot}`);
     try {
-      const secureUrl = await uploadToCloudinary(file, "rebel-season/storefront");
+      const secureUrl = await uploadMedia(file, "rebel-season/storefront");
       updateBanner(id, { [slot]: secureUrl });
     } catch (err) {
       console.error(err);
@@ -131,7 +132,7 @@ export default function StorefrontSettings() {
     setUploading(type);
 
     try {
-      const secureUrl = await uploadToCloudinary(file, "rebel-season/storefront");
+      const secureUrl = await uploadMedia(file, "rebel-season/storefront");
 
       if (type === 'reels') {
         setReels(prev => [...prev, secureUrl]);
@@ -206,7 +207,7 @@ export default function StorefrontSettings() {
       {items.map((url, i) => (
         <div key={i} className="relative border border-gray-200 rounded-md bg-gray-50 aspect-[9/16] overflow-hidden group">
           {url.match(/\.(mp4|webm|ogg)$/i) ? (
-            <video src={cldVideo(url)} poster={cldVideoPoster(url)} className="w-full h-full object-cover" preload="none" controls muted playsInline />
+            <video src={videoFrameSrc(cldVideo(url))} poster={cldVideoPoster(url) || undefined} className="w-full h-full object-cover" preload={isOurMedia(url) ? "metadata" : "none"} controls muted playsInline />
           ) : (
             <img src={cldImage(url, 200)} loading="lazy" className="w-full h-full object-cover" alt="Media" />
           )}

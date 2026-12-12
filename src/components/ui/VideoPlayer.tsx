@@ -2,11 +2,14 @@
 
 import { useRef, useState, useEffect } from "react";
 import { Play, Pause } from "lucide-react";
-import { cldVideo, cldVideoPoster } from "@/lib/images";
+import { cldVideo, cldVideoPoster, videoFrameSrc } from "@/lib/images";
+import { isOurMedia } from "@/lib/media";
 
 export function VideoPlayer({ url: sourceUrl, className }: { url: string; className?: string }) {
-  // Compressed, resized rendition instead of the original upload.
-  const url = cldVideo(sourceUrl);
+  // Old Cloudinary videos: a compressed rendition, fetched only on tap. Our own videos are served as stored,
+  // so they load just their first frame (metadata) up front, since there is no poster image to show.
+  const ours = isOurMedia(sourceUrl);
+  const url = videoFrameSrc(cldVideo(sourceUrl));
   const videoRef = useRef<HTMLVideoElement>(null);
   const [isPlaying, setIsPlaying] = useState(false);
   const [isLoaded, setIsLoaded] = useState(false);
@@ -16,7 +19,7 @@ export function VideoPlayer({ url: sourceUrl, className }: { url: string; classN
   const videoId = useRef(Math.random().toString(36)).current;
 
   // Cloudinary serves a frame of the video as a small poster image.
-  const posterUrl = cldVideoPoster(sourceUrl);
+  const posterUrl = cldVideoPoster(sourceUrl) || undefined;
 
   useEffect(() => {
     const handleGlobalPlay = (e: Event) => {
@@ -46,7 +49,7 @@ export function VideoPlayer({ url: sourceUrl, className }: { url: string; classN
       
       // If not loaded yet, force the src update immediately bypassing React state delay
       // to ensure play() is called in the same synchronous click event tick.
-      if (!isLoaded) {
+      if (!isLoaded && !ours) {
         setIsLoaded(true);
         videoRef.current.src = url;
         videoRef.current.load();
@@ -67,9 +70,9 @@ export function VideoPlayer({ url: sourceUrl, className }: { url: string; classN
     <div className={`relative group ${className}`} onClick={togglePlay}>
       <video
         ref={videoRef}
-        src={isLoaded ? url : undefined}
+        src={ours || isLoaded ? url : undefined}
         poster={posterUrl}
-        preload="none"
+        preload={ours ? "metadata" : "none"}
         loop
         playsInline
         muted

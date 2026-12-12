@@ -2,7 +2,7 @@
 
 import { useEffect, useRef, useState } from "react";
 import Image from "next/image";
-import { cldImage } from "@/lib/images";
+import { imageSource } from "@/lib/images";
 import { Camera, ScanLine, Search } from "lucide-react";
 import { cn, formatPrice } from "@/lib/utils";
 import type { PosUnit } from "@/lib/pos/types";
@@ -162,7 +162,7 @@ export function ScanBar({
 
 export function Thumb({ src, alt, size = 40 }: { src: string | null; alt: string; size?: number }) {
   return src ? (
-    <Image src={cldImage(src, 200)} alt={alt} width={size} height={size} className="rounded object-cover shrink-0 bg-gray-100" style={{ width: size, height: size }} />
+    <Image src={imageSource(src, 200)} alt={alt} width={size} height={size} className="rounded object-cover shrink-0 bg-gray-100" style={{ width: size, height: size }} />
   ) : (
     <span className="rounded bg-gray-100 shrink-0" style={{ width: size, height: size }} aria-hidden />
   );

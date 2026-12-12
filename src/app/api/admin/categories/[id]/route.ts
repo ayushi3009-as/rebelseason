@@ -4,6 +4,7 @@ import { prisma } from "@/lib/db";
 import { revalidateCatalog } from "@/lib/cache";
 import { getCategoryById } from "@/lib/dal/categories";
 import { categoryInputSchema, resolveCategoryWrite } from "@/lib/admin-categories";
+import { scheduleMediaDelete } from "@/lib/media-server";
 
 export async function PUT(
   request: Request,
@@ -34,6 +35,8 @@ export async function PUT(
     });
 
     revalidateCatalog();
+    // A replaced or removed category picture leaves the bucket once nothing else uses it.
+    if (existingCategory.image && existingCategory.image !== updatedCategory.image) scheduleMediaDelete([existingCategory.image]);
     return NextResponse.json(updatedCategory);
   } catch (error) {
     console.error("Error updating category:", error);
@@ -74,6 +77,7 @@ export async function DELETE(
       where: { id },
     });
     revalidateCatalog();
+    scheduleMediaDelete([existingCategory.image]);
 
     return NextResponse.json({ success: true });
   } catch (error) {

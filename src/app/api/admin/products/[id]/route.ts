@@ -6,6 +6,7 @@ import { getAdminSession } from "@/lib/auth";
 import { logStockEdit, snapshotProductStock } from "@/lib/pos/stock";
 import { checkProductCategory, productData, productInputSchema, prismaErrorResponse, releaseData, syncVariants } from "@/lib/admin-products";
 import { syncSoldOutTimes } from "@/lib/sold-out";
+import { scheduleMediaDelete } from "@/lib/media-server";
 
 export async function GET(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
@@ -33,7 +34,7 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     const check = await checkProductCategory(input);
     if (!check.ok) return NextResponse.json({ error: check.error }, { status: 400 });
 
-    const existing = await prisma.product.findUnique({ where: { id }, select: { releaseAt: true } });
+    const existing = await prisma.product.findUnique({ where: { id }, select: { releaseAt: true, images: true } });
     if (!existing) return NextResponse.json({ error: "Product not found" }, { status: 404 });
     const release = releaseData(input, false, existing.releaseAt);
     if (!release.ok) return NextResponse.json({ error: release.error }, { status: 400 });
@@ -50,6 +51,8 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
     });
 
     revalidateCatalog();
+    // Pictures taken off the product are removed from the bucket once nothing else uses them.
+    scheduleMediaDelete(existing.images.filter((url) => !input.images.includes(url)));
     return NextResponse.json(product);
   } catch (error) {
     const known = prismaErrorResponse(error);
@@ -62,10 +65,12 @@ export async function PUT(req: NextRequest, { params }: { params: Promise<{ id: 
 export async function DELETE(req: NextRequest, { params }: { params: Promise<{ id: string }> }) {
   try {
     const { id } = await params;
+    const before = await prisma.product.findUnique({ where: { id }, select: { images: true } });
     await prisma.product.delete({
       where: { id }
     });
     revalidateCatalog();
+    scheduleMediaDelete(before?.images ?? []);
     return NextResponse.json({ success: true });
   } catch (error) {
     const known = prismaErrorResponse(error);
